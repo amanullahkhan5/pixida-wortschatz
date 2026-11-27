@@ -148,8 +148,8 @@ const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ds(d)};
 const LS={get(k,d){try{const v=localStorage.getItem('pxw_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pxw_'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- settings: paste your Supabase project values here ---------- */
-const SUPABASE_URL='';      // e.g. https://abcdefgh.supabase.co
-const SUPABASE_ANON_KEY=''; // the "anon public" key (safe to publish)
+const SUPABASE_URL='https://casgshkcevdjhyyiruhd.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_gfl_HjHn3v6zgrsXjnQXBg_D7sxQyJc'; // publishable key: safe to publish
 
 /* ---------- state ---------- */
 const online=!!(SUPABASE_URL&&SUPABASE_ANON_KEY);
@@ -161,7 +161,7 @@ let boardNote='';
 let flow=LS.get('flow',null);
 const fromRow=(r,old)=>({id:r.id,name:String(r.name||''),words:+r.words||0,days:+r.days||0,points:+r.points||0,streak:+r.streak||0,best:+r.best||0,lastDate:String(r.last_date||''),history:(old&&old.history)||LS.get('hist',[])});
 async function api(path,body){
-  const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const res=await fetch(SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/'+path,{method:body?'POST':'GET',headers:Object.assign({apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},/^eyJ/.test(SUPABASE_ANON_KEY)?{Authorization:'Bearer '+SUPABASE_ANON_KEY}:{}),body:body?JSON.stringify(body):undefined});
   const txt=await res.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){}
   if(!res.ok){const m=(data&&(data.message||data.hint))||('HTTP '+res.status);const err=new Error(m);err.msg=m;throw err}
   return data;
